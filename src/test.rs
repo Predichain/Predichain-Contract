@@ -1,5 +1,3 @@
-#![cfg(test)]
-
 use soroban_sdk::{
     symbol_short,
     testutils::{Address as _, Events as _},
@@ -11,7 +9,7 @@ use soroban_sdk::{
 
 use crate::storage::{PersistentKey, TemporaryKey};
 use crate::types::{SessionState, WorkflowProofRecord};
-use crate::{VeriNodeContract, VeriNodeContractClient};
+use crate::{PredichainContract, PredichainContractClient};
 
 fn setup() -> (Env, Address, Address, BytesN<32>, Address) {
     let env = Env::default();
@@ -21,13 +19,13 @@ fn setup() -> (Env, Address, Address, BytesN<32>, Address) {
     let node = Address::generate(&env);
     let node_pubkey = BytesN::from_array(&env, &[7u8; 32]);
 
-    let contract_id = env.register(VeriNodeContract, ());
+    let contract_id = env.register(PredichainContract, ());
 
     (env, admin, node, node_pubkey, contract_id)
 }
 
-fn client<'a>(env: &'a Env, contract_id: &Address) -> VeriNodeContractClient<'a> {
-    VeriNodeContractClient::new(env, contract_id)
+fn client<'a>(env: &'a Env, contract_id: &Address) -> PredichainContractClient<'a> {
+    PredichainContractClient::new(env, contract_id)
 }
 
 #[test]
@@ -66,7 +64,7 @@ fn register_node_before_initialize_rejects_not_initialized() {
     let node = Address::generate(&env);
     let pk = BytesN::from_array(&env, &[3u8; 32]);
 
-    let contract_id = env.register(VeriNodeContract, ());
+    let contract_id = env.register(PredichainContract, ());
     let client = client(&env, &contract_id);
 
     client.register_node(&node, &pk);
@@ -111,7 +109,7 @@ fn anchor_workflow_proof_promotes_to_persistent_storage_and_emits_event() {
     let session_id = BytesN::from_array(&env, &[1u8; 32]);
     let proof_hash = BytesN::from_array(&env, &[2u8; 32]);
 
-env.ledger().set_timestamp(1_700_000_000);
+    env.ledger().set_timestamp(1_700_000_000);
     client.open_telemetry_session(&node, &session_id, &100000u32);
     client.anchor_workflow_proof(&node, &proof_hash, &session_id);
 
@@ -149,7 +147,7 @@ fn open_telemetry_session_requires_node_auth() {
     let node = Address::generate(&env);
     let session_id = BytesN::from_array(&env, &[5u8; 32]);
 
-    let contract_id = env.register(VeriNodeContract, ());
+    let contract_id = env.register(PredichainContract, ());
     let client = client(&env, &contract_id);
 
     env.as_contract(&contract_id, || {
@@ -167,7 +165,7 @@ fn register_node_requires_admin_auth() {
     let node = Address::generate(&env);
     let node_pubkey = BytesN::from_array(&env, &[3u8; 32]);
 
-    let contract_id = env.register(VeriNodeContract, ());
+    let contract_id = env.register(PredichainContract, ());
     let client = client(&env, &contract_id);
 
     env.as_contract(&contract_id, || {

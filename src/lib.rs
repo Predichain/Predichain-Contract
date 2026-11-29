@@ -8,13 +8,14 @@ use types::{ContractError, NodeRecord, SessionState, WorkflowProofRecord};
 pub mod storage;
 pub mod types;
 
+#[cfg(test)]
 mod test;
 
 #[contract]
-pub struct VeriNodeContract;
+pub struct PredichainContract;
 
 #[contractimpl]
-impl VeriNodeContract {
+impl PredichainContract {
     pub fn initialize(env: Env, admin: Address) -> Result<(), ContractError> {
         admin.require_auth();
         if env.storage().persistent().has(&PersistentKey::Admin) {
